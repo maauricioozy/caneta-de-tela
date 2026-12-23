@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dados da Caneta quando ela roda com CANETA_DIR dentro da pasta
+.dados/
+config.json
+config-invalida-*.json
+palavras.txt
+caneta.ico
+caneta.log
+caneta.log.1
+
+# Editores e Windows
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini

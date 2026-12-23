@@ -1,0 +1,6 @@
+PySide6-Essentials==6.12.0
+winrt-runtime==3.2.1
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.UI.Input.Inking==3.2.1
+typing_extensions==4.16.0

@@ -1,0 +1,50 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App no Python ${{ matrix.python }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requisitos.txt
+      - name: Instalar os componentes
+        run: python -m pip install -r requisitos.txt
+      # O limite de tempo é folgado porque a máquina do GitHub é dividida com outros trabalhos
+      - name: Ensaios sem tela
+        run: python -X utf8 testes/teste_auditoria.py --limite-ms 500
+      - name: Emenda de telas e foco
+        run: python -X utf8 testes/teste_travessia_foco.py
+
+  instalador:
+    name: Instalar, abrir, atualizar e remover
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Ciclo completo em um usuário inventado
+        shell: powershell
+        run: ./testes/teste_instalador.ps1

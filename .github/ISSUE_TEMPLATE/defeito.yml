@@ -1,0 +1,34 @@
+name: Algo não funcionou
+description: Conte o que aconteceu. Não precisa entender de programação.
+labels: [defeito]
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, o que esperava e o que apareceu. Um print ajuda muito. Cubra nomes e dados pessoais.
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Qual é o seu Windows?
+      options: [Windows 11, Windows 10, Outro, Não sei]
+    validations:
+      required: true
+  - type: input
+    id: monitores
+    attributes:
+      label: Quantos monitores você usa?
+      description: Se souber, conte também a escala de cada um. Ela aparece em Configurações, Sistema, Tela.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão da Caneta
+      description: Está no topo do arquivo CHANGELOG.md, na pasta que você extraiu. Se não achar, conte quando baixou.
+  - type: textarea
+    id: registro
+    attributes:
+      label: O que está escrito no registro de erros?
+      description: Se falhou na instalação, copie o texto da janela preta. Se foi durante o uso, copie as últimas linhas do arquivo caneta.log, que fica em .caneta-de-tela, na pasta do seu usuário. Apague o seu nome antes de enviar.
+      render: text

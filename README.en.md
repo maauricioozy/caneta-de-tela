@@ -161,8 +161,8 @@ Inside a snip the tool letters are the same, plus these:
 <details>
 <summary><b>Text, neat lettering and funnels, step by step</b></summary>
 
-- **Text:** click and type. Pull the small square in the corner to resize it and drag to move it. `Esc` finishes, and a click on finished text edits it again.
-- **Neat lettering:** write large and wait a little over a second. Click a word to choose another suggestion, type the right one or go back to your strokes. The app keeps your corrections and prefers those words next time.
+- **Text:** click and type. `Shift` + `Enter` breaks the line. Pull the small square in the corner to resize it and drag to move it. `Esc` finishes, and a click on finished text edits it again.
+- **Neat lettering:** write large and wait a little over a second. Words on the same line come out the same size. Click a word to choose another suggestion, type the right one or go back to your strokes. The app keeps your corrections and prefers those words next time.
 - **Funnel:** drag from the mouth to the tip. Pull the small squares to adjust it and turn the mouse wheel to change the number of stages, from 2 to 7.
 - **Text in a funnel:** with the text tool, click a stage and type. `Enter` goes from the name to the amount, then to the percentage and on to the next stage. When a percentage is suggested, the right arrow key accepts it.
 
@@ -184,7 +184,7 @@ Inside a snip the tool letters are the same, plus these:
 - In a video call, share the whole screen. The drawing is a window on top of the others, so it is left out when you share a single window. The call programs themselves were not tested one by one.
 - Drawings are gone when you close the app. To keep one, copy or save the picture.
 - Its shortcuts come before those of other programs. `Ctrl` + `Q`, which quits some of them, becomes the snip while the app is open. You can change it.
-- Neat lettering makes more mistakes with small or joined-up writing. It also keeps the size you wrote each word in, so a line may come out uneven.
+- Neat lettering makes more mistakes with small or joined-up writing.
 - Handwriting is read as Portuguese when Windows has that recognizer installed. Without it, the default language of your Windows is used. Only Portuguese was tested.
 - The funnel only does the math with whole numbers, such as 1000 or 1.000 (the Brazilian way to write one thousand).
 - Drawing tablets, touch screens and full screen games were not tested. Pen pressure does not change the stroke.

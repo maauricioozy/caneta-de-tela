@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 1.0.1 (24/12/2026)
+
+- Letra bonita: as palavras da mesma linha saem com um tamanho só e alinhadas, mesmo quando você escreve uma de cada vez.
+- `Shift` + `Enter` quebra a linha também em um texto pronto, solto ou no funil. Antes, encerrava a edição.
+- As capturas vão sempre para a pasta Imagens que o Windows usa no momento, inclusive se você ligar o OneDrive depois de instalar.
+
 ## 1.0.0 (23/12/2026)
 
 Primeira versão pública.

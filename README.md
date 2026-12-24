@@ -158,8 +158,8 @@ No recorte, as letras das ferramentas são as mesmas, e entram estas:
 <details>
 <summary><b>Texto, letra bonita e funil, com calma</b></summary>
 
-- **Texto:** clique e digite. Puxe o quadradinho do canto para mudar o tamanho e arraste para mover. `Esc` termina, e um clique no texto pronto volta a editar.
-- **Letra bonita:** escreva grande e espere pouco mais de um segundo. Ao clicar em uma palavra, você escolhe entre as sugestões, digita a certa ou volta ao traço. A Caneta guarda o que você corrige e dá preferência a essas palavras depois.
+- **Texto:** clique e digite. `Shift` + `Enter` quebra a linha. Puxe o quadradinho do canto para mudar o tamanho e arraste para mover. `Esc` termina, e um clique no texto pronto volta a editar.
+- **Letra bonita:** escreva grande e espere pouco mais de um segundo. As palavras da mesma linha saem do mesmo tamanho. Ao clicar em uma palavra, você escolhe entre as sugestões, digita a certa ou volta ao traço. A Caneta guarda o que você corrige e dá preferência a essas palavras depois.
 - **Funil:** arraste da boca até a ponta. Puxe os quadradinhos para ajustar e gire a roda do mouse para mudar o número de etapas, de 2 a 7.
 - **Texto no funil:** com a ferramenta de texto, clique em uma faixa e digite. `Enter` vai do nome para a quantidade, dela para a porcentagem e depois para a próxima faixa. Quando a sugestão de porcentagem aparecer, a seta para a direita aceita.
 
@@ -181,7 +181,7 @@ No recorte, as letras das ferramentas são as mesmas, e entram estas:
 - Em chamada de vídeo, compartilhe a tela inteira. O desenho é uma janela por cima das outras e fica de fora quando você mostra uma janela só. Cada programa de chamada, um por um, não foi testado.
 - Os desenhos somem quando você fecha a Caneta. Para guardar, copie ou salve a imagem.
 - Os atalhos dela passam na frente dos outros programas. O `Ctrl` + `Q`, que fecha alguns deles, vira recorte enquanto a Caneta está aberta. Dá para trocar.
-- A letra bonita erra mais com letra pequena ou emendada. Ela também mantém o tamanho em que você escreveu cada palavra, e a linha pode sair irregular.
+- A letra bonita erra mais com letra pequena ou emendada.
 - A conta do funil só entende número inteiro, como 1000 ou 1.000. Com "1,5 mil", a porcentagem fica por sua conta.
 - Mesa digitalizadora, tela de toque e jogo em tela cheia não foram testados. A pressão da caneta não muda o traço.
 - A instalação do Python pelo próprio instalador não foi testada em um computador zerado.

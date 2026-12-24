@@ -20,7 +20,9 @@ from collections import deque
 from copy import deepcopy
 from ctypes import wintypes
 from datetime import datetime
+from itertools import combinations
 from pathlib import Path
+from statistics import median
 from typing import NamedTuple
 
 from PySide6.QtCore import (QEasingCurve, QEvent, QObject, QPoint, QPointF, QPropertyAnimation, QProcess, QIODevice, QSaveFile, QRect, QRectF, QSize,
@@ -207,8 +209,6 @@ DEFAULT_DIR = Path.home() / ".caneta-de-tela"
 APP_DIR = Path(os.environ.get("CANETA_DIR") or DEFAULT_DIR)
 CONFIG_PATH = APP_DIR / "config.json"
 CONFIG_VERSION = 6
-# com o backup do OneDrive ligado, a pasta Imagens do Windows não é %USERPROFILE%\Pictures
-PICTURES = QStandardPaths.writableLocation(QStandardPaths.PicturesLocation) or "~/Pictures"
 DEFAULT_HOTKEYS = {
     "alternar": "ctrl+shift+1",
     "caneta": "ctrl+shift+2",
@@ -244,7 +244,7 @@ DEFAULTS = {
     "espessura": 4,
     "etapas_funil": 3,
     "segundos_tinta_que_some": 3.0,
-    "pasta_capturas": f"{PICTURES}/Caneta",
+    "pasta_capturas": "~/Pictures/Caneta",
     "salvar_recortes": False,
     "tela_inteira_monitores": "mouse",
     "tela_inteira_salvar": True,
@@ -308,7 +308,18 @@ def load_config():
             cfg[k] = v
     if not isinstance(cfg["aba_canto"], str) or cfg["aba_canto"] not in CORNERS:
         cfg["aba_canto"] = DEFAULTS["aba_canto"]
+    if cfg["pasta_capturas"] == captures_dir(DEFAULTS["pasta_capturas"]).as_posix():
+        cfg["pasta_capturas"] = DEFAULTS["pasta_capturas"]  # a 1.0.0 gravava o caminho inteiro
     return cfg
+
+
+def captures_dir(folder):
+    """A pasta das capturas. "~/Pictures" é a Imagens que o Windows informa agora: com o backup do OneDrive
+    ligado, ela não é %USERPROFILE%\\Pictures."""
+    pictures = QStandardPaths.writableLocation(QStandardPaths.PicturesLocation)
+    if pictures and re.match(r"~[\\/]Pictures([\\/]|$)", folder):
+        return Path(pictures + folder[len("~/Pictures"):])
+    return Path(os.path.expanduser(folder))
 
 
 def save_config(cfg):
@@ -801,16 +812,102 @@ def funnel_slot_rect(f, band, kind):
     return QRectF(x1 if kind == "num" else x1 + gap, y0, gap, y1 - y0)
 
 
-def text_item_for_word(word, rect, color, family):
-    """Texto em letra caprichada ocupando o lugar da palavra escrita à mão."""
-    px = max(14.0, min(220.0, rect.height() * 0.9))
-    it = Item("texto", color, 2, rect.topLeft(), text=word, family=family, px=px)
-    w = it.line_width(word)
-    if w > rect.width() * 1.35 and w > 0:
-        it.px = max(14.0, px * rect.width() * 1.35 / w)
-    fm = QFontMetricsF(it.font())
-    it.pts[0] = QPointF(rect.x(), rect.center().y() - fm.lineSpacing() / 2)
-    return it
+class WordBox(NamedTuple):
+    """Uma palavra da linha. As medidas da tinta são frações do tamanho da letra."""
+    rect: QRectF  # o traço à mão ou, na palavra já convertida, a tinta que está na tela
+    px: float | None  # tamanho que o traço pede; None quando é só um sinal, como "-" ou ","
+    tall: float
+    drop: float  # quanto a tinta desce da linha de base
+    wide: float
+    item: Item | None = None  # palavra já convertida: entra na conta da linha, mas não sai do lugar
+
+    def base(self, px):
+        """Linha de base do traço. Perna de "g" e de "p" varia de mão para mão: nelas vale o meio da tinta."""
+        if self.item is not None:
+            return self.item.pts[0].y() + QFontMetricsF(self.item.font()).ascent()
+        if self.drop < 0.1:
+            return self.rect.bottom() - self.drop * px
+        return self.rect.center().y() + (self.tall / 2 - self.drop) * px
+
+    def continues(self, line):
+        """Mesma linha: perto da palavra anterior, quase na altura dela e com letra de tamanho parecido."""
+        last = next((b for b in reversed(line) if b.px), line[-1])
+        size = max(self.px or 0, last.px or 0) or max(self.rect.height(), last.rect.height())
+        if self.rect.left() - line[-1].rect.right() > 3 * size:
+            return False
+        if self.px and last.px:
+            return abs(self.base(self.px) - last.base(last.px)) <= size / 2 and 1 / 1.7 <= self.px / last.px <= 1.7
+        word, mark = (last, self) if last.px else (self, last)  # sinal solto não tem linha de base
+        return abs(mark.rect.center().y() - word.rect.center().y()) <= size / 2
+
+
+def text_items_for_words(words, color, family, near=(), right=math.inf):
+    """Texto em letra caprichada no lugar das palavras escritas à mão, na ordem de words: (texto, traço).
+
+    A altura do traço sozinha engana: com a mesma letra, "casa" sai baixa e "projeto" sai alta. Por isso o
+    tamanho vem da tinta que a palavra tem na fonte. A linha inteira fica com um tamanho só e na mesma linha
+    de base, inclusive com as palavras que já estavam convertidas ali (near), e não passa da borda (right)."""
+    def ink(text):
+        probe = Item("texto", color, 2, QPointF(0, 0), text=text, family=family, px=100.0)
+        r = probe.path().boundingRect()
+        return r.height() / 100, (r.bottom() - QFontMetricsF(probe.font()).ascent()) / 100, probe.line_width(text) / 100
+
+    full = ink("lp")[0]  # letra que sobe e letra que desce: a altura inteira da fonte
+    new = []
+    for text, rect in words:
+        tall, drop, wide = ink(text)
+        px = max(14.0, min(220.0, rect.height() * 0.9 * full / tall)) if tall > full * 0.3 else None
+        new.append(WordBox(rect, px, tall, drop, wide))
+    done = [WordBox(it.path().boundingRect(), it.px, 0.0, 0.0, 0.0, it) for it in near]
+
+    lines = []
+    for box in sorted(new + done, key=lambda b: b.rect.left()):
+        options = [line for line in lines if box.continues(line)]
+        if options:
+            min(options, key=lambda line: abs(line[-1].rect.center().y() - box.rect.center().y())).append(box)
+        else:
+            lines.append([box])
+
+    placed = {}
+    for line in lines:
+        fresh = [b for b in line if b.item is None]
+        if not fresh:
+            continue
+        old = [b for b in line if b.item is not None]
+        sized = [b for b in line if b.px]
+        px = median([b.px for b in old or sized]) if sized else max(14.0, min(220.0, fresh[0].rect.height() * 0.9))
+
+        def lefts():
+            """Cada palavra começa onde foi escrita, ou logo depois da anterior quando ela invade o lugar."""
+            out, end = [], None
+            for b in line:
+                out.append(b.rect.left() if end is None else max(b.rect.left(), end + 0.2 * px))
+                end = b.rect.right() if b.item is not None else out[-1] + b.wide * px
+            return out, end
+
+        first, last = fresh[0].rect.left(), max(b.rect.right() for b in line)
+        limit = max(last, min(first + 1.35 * (last - first), right))
+        while px > 14 and lefts()[1] > limit:
+            px = max(14.0, px * 0.95)
+
+        marks = [(b.rect.center().x(), b.base(px)) for b in sized]
+        slope = median([(y2 - y1) / (x2 - x1) for (x1, y1), (x2, y2) in combinations(marks, 2) if x2 - x1 > 1] or [0.0])
+        if marks and abs(slope) * (marks[-1][0] - marks[0][0]) < 0.3 * px:
+            slope = 0.0  # quase reta fica reta; linha inclinada de propósito continua inclinada
+        kept = [(b.rect.center().x(), b.base(px)) for b in old] if not slope else []
+        level = median([y - slope * x for x, y in kept or marks] or [0.0])
+        for b, x in zip(line, lefts()[0]):
+            if b.item is None:
+                placed[id(b)] = px, x, level + slope * b.rect.center().x() if marks else None
+
+    out = []
+    for (text, rect), b in zip(words, new):
+        px, x, base = placed[id(b)]
+        it = Item("texto", color, 2, rect.topLeft(), text=text, family=family, px=px)
+        fm = QFontMetricsF(it.font())
+        it.pts[0] = QPointF(x, rect.center().y() - fm.lineSpacing() / 2 if base is None else base - fm.ascent())
+        out.append(it)
+    return out
 
 
 class Vocab:
@@ -1744,7 +1841,7 @@ class InkSurface:
             return True
         if k in (Qt.Key_Tab, Qt.Key_Backtab):
             return True
-        correcting = not getattr(self, "editing_new", True)
+        correcting = not getattr(self, "editing_new", True) and not mods & Qt.ShiftModifier  # Shift+Enter quebra linha
         if k == Qt.Key_Escape or (k in (Qt.Key_Return, Qt.Key_Enter) and (mods & Qt.ControlModifier or correcting)):
             self.finish_text()
         elif k in (Qt.Key_Return, Qt.Key_Enter):
@@ -3950,7 +4047,7 @@ class Controller(QObject):
         return ico
 
     def open_captures(self):
-        out = Path(os.path.expanduser(self.cfg["pasta_capturas"]))
+        out = captures_dir(self.cfg["pasta_capturas"])
         out.mkdir(parents=True, exist_ok=True)
         os.startfile(out)
 
@@ -4318,11 +4415,14 @@ class Controller(QObject):
                 self.tray.showMessage("Caneta: letra bonita indisponível",
                                       "Os traços foram mantidos na tela.", QSystemTrayIcon.Warning, 6000)
             return
-        news = []
-        for word, rect, cands in words:
-            it = text_item_for_word(self.vocab.pick(cands), rect, items[0].color, self.handwriting_family())
+        family = self.handwriting_family()
+        near = [it for it in surf.items if it.tool == "texto" and it.alts and it.anchor is None
+                and it.family == family and "\n" not in it.text]
+        area = getattr(surf, "sel", None) or surf.rect()  # no recorte, a borda é a da seleção
+        news = text_items_for_words([(self.vocab.pick(cands), rect) for _, rect, cands in words],
+                                    items[0].color, family, near, area.right())
+        for it, (_, _, cands) in zip(news, words):
             it.alts = cands
-            news.append(it)
         surf.items = [it for it in surf.items if it not in items] + news
         surf.hist.push(("replace", surf, items, news))
         surf.touch()
@@ -4443,7 +4543,7 @@ class Controller(QObject):
             shot.setDevicePixelRatio(1.0)
         QGuiApplication.clipboard().setPixmap(shot)  # sempre vai para a área de transferência
         requested = bool(folder or self.cfg.get("tela_inteira_salvar", True))
-        out = Path(os.path.expanduser(folder or self.cfg["pasta_capturas"]))
+        out = captures_dir(folder or self.cfg["pasta_capturas"])
         path = save_png(shot, out, "caneta") if requested else None
         self.last_capture = {"arquivo": str(path) if path else None, "largura": shot.width(), "altura": shot.height()}
         # o balão da bandeja não aparece quando o Windows silencia notificações, e o PrtSc parecia não fazer
@@ -4613,7 +4713,7 @@ class Controller(QObject):
         requested = save or self.cfg.get("salvar_recortes")
         path = None
         if requested:
-            out = Path(os.path.expanduser(self.cfg["pasta_capturas"])) / "recortes"
+            out = captures_dir(self.cfg["pasta_capturas"]) / "recortes"
             path = save_png(img, out, "recorte")
         self.last_snip = {"largura": img.width(), "altura": img.height(),
                           "arquivo": str(path) if path else None}
@@ -4774,8 +4874,8 @@ def autoteste(ctl, pasta):
         ctl.hist.push(("add", ov, it))
     ov.items.append(Item("texto", "#FF0B88", 4, QPointF(x0, y0 + 300), text="20% de conversão\n10% ctr, contato@site",
                          family=ctl.text_family(), px=48))
-    ov.items.append(text_item_for_word("Topo do funil", QRectF(x0 + 6 * 220, y0 - 60, 200, 44),
-                                       QColor("#FF0B88"), ctl.handwriting_family()))
+    ov.items += text_items_for_words([("Topo do funil", QRectF(x0 + 6 * 220, y0 - 60, 200, 44))],
+                                     QColor("#FF0B88"), ctl.handwriting_family())
     big = Item("funil", "#00ADEF", 4, QPointF(x0 + 40, y0 + 380), stages=5)
     big.add(QPointF(x0 + 460, y0 + 700))
     ov.items.append(big)

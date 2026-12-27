@@ -1274,6 +1274,13 @@ def make_icon_pixmap(kind, size=48, badge=None):
         p.drawLine(QPointF(30, 28), QPointF(42, 42))
         p.drawLine(QPointF(30, 28), QPointF(30, 40))
         p.drawLine(QPointF(30, 28), QPointF(42, 28))
+    elif kind == "tutorial":
+        p.setPen(pen(3))
+        p.drawRoundedRect(QRectF(5, 12, 26, 24), 5, 5)
+        p.drawPolygon(QPolygonF([QPointF(31, 20), QPointF(42, 14), QPointF(42, 34), QPointF(31, 28)]))
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#FF593D"))
+        p.drawEllipse(QPointF(18, 24), 6, 6)
     elif kind == "captura":
         p.setPen(pen(3))
         p.drawRoundedRect(QRectF(7, 15, 34, 23), 4, 4)
@@ -2235,6 +2242,7 @@ BAR_STYLE = """
     QLabel#grip { color: rgba(255,255,255,110); font-size: 14px; padding: 0 4px 0 0; }
     QLabel#tam { color: #EDEDED; font: 600 12px 'Segoe UI'; min-width: 22px; qproperty-alignment: AlignCenter; }
     QToolButton#txt { color: #EDEDED; font: 600 16px 'Segoe UI'; min-width: 24px; }
+    QToolButton#tutorial { color: #F5F6F9; font: 600 12px 'Segoe UI'; }
     QFrame#sep { background: rgba(255,255,255,40); min-width: 1px; max-width: 1px; margin: 5px 4px; }
     QFrame#seph { background: rgba(255,255,255,40); min-height: 1px; max-height: 1px; margin: 4px 3px; }
 """
@@ -2889,13 +2897,16 @@ class Toolbar(QWidget):
                             "captura": "captura", "config": "configuracoes", "minimizar": "barra"}
         action_widgets = []
         for kind, fn in (("desfazer", ctl.undo), ("refazer", ctl.redo), ("limpar", ctl.clear),
-                         ("recorte", ctl.start_snip), ("captura", ctl.capture), ("config", ctl.open_settings),
+                         ("recorte", ctl.start_snip), ("captura", ctl.capture),
+                         ("tutorial", ctl.gravar_tutorial), ("config", ctl.open_settings),
                          ("minimizar", ctl.collapse_toolbar)):
             b = tool_button(kind, "")
             b.clicked.connect(fn)
             self.named[kind] = b
             action_widgets.append(b)
         self.named.update(self.tool_buttons)
+        self.named["tutorial"].setObjectName("tutorial")
+        self.named["tutorial"].setText("Gravar tutorial")
         tb = self.tool_buttons
         self.groups = [
             [tb[n] for n in self.TOOLS[:7]],
@@ -2921,6 +2932,8 @@ class Toolbar(QWidget):
             s.deleteLater()
         self.seps = []
         vertical = self.orientation == "vertical"
+        mostrar_nome = not vertical and min(t.availableGeometry().width() for t in self.ctl.app.screens()) >= 1400
+        self.named["tutorial"].setToolButtonStyle(Qt.ToolButtonTextBesideIcon if mostrar_nome else Qt.ToolButtonIconOnly)
         self.grip.setText("⋯⋯" if vertical else "⋮⋮")
         if vertical:
             self.grid.addWidget(self.grip, 0, 0, 1, 2)
@@ -2978,6 +2991,8 @@ class Toolbar(QWidget):
         self.btn_black.setToolTip(action_tip(cfg, "quadro_negro"))
         for kind, key in self.action_keys.items():
             self.named[kind].setToolTip(action_tip(cfg, key))
+        self.named["tutorial"].setAccessibleName("Gravar tutorial")
+        self.named["tutorial"].setToolTip("<b>Gravar tutorial</b><br>Escolher uma janela ou área no Mostra Aí")
         self.named["refazer"].setToolTip("<b>Refazer</b>: refaz o que foi desfeito<br>"
                                          "Com a caneta ligada: <b>Ctrl+Y</b>")
 
@@ -3844,6 +3859,7 @@ class Controller(QObject):
         menu.addAction(self.act_draw)
         menu.addAction(with_key("Recortar a tela", "recorte"), self.start_snip)
         menu.addAction(with_key("Capturar a tela inteira", "captura"), self.capture)
+        menu.addAction("Gravar tutorial", self.gravar_tutorial)
         menu.addAction("Limpar tudo", self.clear)
         menu.addSeparator()
         menu.addAction("Configurações (atalhos e opções)", self.open_settings)
@@ -4106,7 +4122,24 @@ class Controller(QObject):
         for ov in self.overlays:
             ov.finish_text()
 
-    def set_draw(self, on, focus=True):
+    def gravar_tutorial(self):
+        """O gravador vive em outro processo e só começa após a escolha explícita."""
+        if self.snips:
+            return
+        script = Path(__file__).resolve().parent / "mostra-ai" / "mostra_ai.py"
+        python = Path(sys.executable).with_name("pythonw.exe")
+        if not script.is_file() or not python.is_file():
+            self.tray.showMessage("Mostra Aí", "Extraia o ZIP inteiro e execute Instalar.cmd novamente.", QSystemTrayIcon.Warning)
+            return
+        try:
+            subprocess.Popen([str(python), "-B", "-E", "-s", str(script), "--gravar"],
+                             cwd=script.parent, creationflags=subprocess.CREATE_NO_WINDOW)
+        except OSError as erro:
+            self.tray.showMessage("Mostra Aí", str(erro), QSystemTrayIcon.Warning)
+            return
+        self.set_draw(False, preservar=True)
+
+    def set_draw(self, on, focus=True, *, preservar=False):
         if on == self.draw and (not on or focus == self.draw_focus):
             return
         if on:
@@ -4124,7 +4157,7 @@ class Controller(QObject):
             self.board = None
             if self.hw_pending:
                 self.run_handwriting()
-            if self.cfg["limpar_ao_voltar_ao_mouse"]:
+            if not preservar and self.cfg["limpar_ao_voltar_ao_mouse"]:
                 self.clear()
         self.ev(f"set_draw on={on} focus={focus} prev={self.prev_fg}")
         self.draw, self.draw_focus = on, (on and focus)

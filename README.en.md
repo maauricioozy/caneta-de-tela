@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-A pen for Windows: draw on top of any window, snip the part that matters and copy the picture, ready to paste. It is for people who teach, present in meetings or keep explaining to someone where to click.
+Draw on any Windows app, snip part of the screen or record a walkthrough. **Mostra Aí** turns clicks into editable steps and exports an illustrated guide and a vertical video.
 
 The name means "screen pen". The interface is in Brazilian Portuguese only, so this page gives the original label and the translation whenever you need one.
 
@@ -19,10 +19,18 @@ The name means "screen pen". The interface is in Brazilian Portuguese only, so t
 **[Download](https://github.com/maauricioozy/caneta-de-tela/releases/latest/download/caneta-de-tela.zip)** · **[Install](#install)** · **[How to use it](#how-to-use-it)** · **[Português](README.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="A word on the screen is circled. The part that matters is snipped, gets the numbers 1 and 2 and a bar over the e-mail address, and the picture is copied.">
+  <img src="docs/demo.gif" alt="A late order is circled and snipped. The user adds numbered steps and a redaction, then opens the tutorial editor.">
 </p>
 
 ## What it does
+
+### Record a narrated walkthrough
+
+Select **Gravar tutorial** (Record tutorial), choose a window or draw a rectangle and pick your microphone. Click **Iniciar gravação** (Start recording) and wait for **REC**. Say one short sentence per click, with a brief pause between steps. The floating toolbar lets you pause and stop.
+
+![The second of three steps in Mostra Aí. The caption points to the late order and the contact details are covered.](docs/telas/tutorial.png)
+
+Choose any step to replace its screenshot, adjust the focus, annotate it, hide details or record just that sentence again. Check **Prévia** (Preview), then click **Exportar os dois** (Export both). You get a guide and a vertical MP4 with your voice and captions. The guide is a PNG for up to six steps and a PDF for longer tutorials.
 
 ### Draws on top of your windows
 
@@ -71,23 +79,23 @@ There is more: a laser pointer that fades by itself, ink that disappears in thre
 
 ## Install
 
-You need 64-bit Windows 11, about 240 MB of free space and an internet connection during setup. No administrator password is needed.
+Use 64-bit Windows 11 with internet access during setup. Allow about 2 GB of free space for setup with optional transcription, plus space for your recordings. No administrator password is needed.
 
 1. Download [caneta-de-tela.zip](https://github.com/maauricioozy/caneta-de-tela/releases/latest/download/caneta-de-tela.zip).
 2. Right-click the file, open **Properties**, tick **Unblock** and click **OK**. Windows tends to stop installers that come from the internet without a paid digital signature, and this step tells it that you trust the file.
 3. Right-click it again, choose **Extract All** and open the folder that appears.
 4. Double-click **Instalar** (Install).
-5. Follow along in the black window. It downloads about 85 MB and, at the end, asks whether the app should open together with Windows. Type `S` for yes or `N` for no.
+5. Choose whether to download the optional transcription model (486 MB), then whether to start the pen with Windows. Type `S` for yes or `N` for no. You can record your voice and type captions without the model. Run **Instalar** again to add it later.
 
-That is it. The toolbar shows up at the top of the screen, the icon sits near the clock and **Caneta de tela** is in the Start menu.
+The toolbar appears at the top of your screen. You can open **Caneta de tela** and **Mostra Aí (Caneta de tela)** separately from the Start menu.
 
 > [!NOTE]
 > If Python, the language the app is written in, is missing, the installer says so and asks before installing it. Without your yes, it only shows where to download it.
 
 ### Update and uninstall
 
-- **Update:** download the new version and repeat the steps. Your shortcuts and preferences stay.
-- **Uninstall:** in the Start menu, open **Desinstalar a Caneta de tela**. It asks before deleting your preferences and never touches the pictures you saved.
+- To update, save your project, close both apps and run the installer from the new ZIP. Your shortcuts and preferences stay.
+- To uninstall, open **Desinstalar a Caneta de tela** from the Start menu. Projects, recordings and exports stay on your computer.
 
 ## How to use it
 
@@ -101,6 +109,7 @@ From left to right: tools (mouse, pen, highlighter, eraser, laser, neat letterin
 | Draw just for a moment | Hold the right `Ctrl`, draw and let go |
 | Erase a stroke | With the pen on, drag over it with the right mouse button |
 | Erase everything | `Ctrl` + `Shift` + `7`. Did not mean to? `Ctrl` + `Shift` + `6` |
+| Record a tutorial | The video camera with a red dot or **Gravar tutorial** in the tray menu |
 | Copy part of the screen | `Ctrl` + `Q`, drag, annotate and press `Ctrl` + `C` |
 | Copy the whole screen | `PrtSc` |
 | Get the toolbar out of the way | `Ctrl` + `Shift` + `0`. The same shortcut brings it back |
@@ -168,10 +177,19 @@ Inside a snip the tool letters are the same, plus these:
 
 </details>
 
+### Review a walkthrough
+
+- Use **+ Passo** to add a step without clicking the target. To work one screenshot at a time, use **Começar com captura** and **Adicionar captura** or import images with **Importar imagem**. The arrows reorder the steps.
+- Use **Foco** to choose where to zoom and **Cobrir dados** to draw an opaque cover in both exports. Check the covers again if you replace the image.
+- Editing a sentence changes the guide and captions. To change the audio, click **Regravar frase** or **Usar áudio**. Review the Portuguese transcript before exporting.
+- The editor saves to `%USERPROFILE%\.caneta-de-tela\mostra-ai\Projetos`. Reopen a recent project or select `tutorial.mostra` using **Abrir projeto**. Keep the entire project folder.
+
 ## Privacy
 
 - Everything happens on your computer. Your handwriting is read by the recognizer built into Windows. There is no account, sign-up or statistics, and the app does not use the internet.
-- The internet is only used during setup. The components come from [PyPI](https://pypi.org), the official Python package repository. Python itself, if you accept it, comes from its official site.
+- The installer downloads packages from [PyPI](https://pypi.org) and the optional model from [Hugging Face](https://huggingface.co/Systran/faster-whisper-small). Transcription runs on your CPU.
+- Window mode records the inside of the chosen window. Separate menus and minimized windows may be missing. Area mode includes anything that appears inside the rectangle, including notifications. The microphone picks up nearby voices. **Pausar** stops both capture and microphone input.
+- Mostra Aí saves original screenshots and audio locally and builds the video from the steps. Redactions cover the exports. Originals remain in the project. Only share the exported files in **Exportações** next to **Projetos**.
 - Preferences, learned words and the error log live in the `.caneta-de-tela` folder, inside your user folder.
 - `PrtSc` copies the screen and keeps a copy in the `Caneta` folder inside Pictures. A snip is only saved if you ask. You can change both in **Opções** (Options).
 - If OneDrive backs up your Pictures folder, the saved captures go along with it.
@@ -245,6 +263,7 @@ In the `caneta.log` file, inside the `.caneta-de-tela` folder. It helps a lot wh
 Python 3.11 to 3.14 and PySide6 (Qt), with no build step. Code, comments and tests are in Portuguese.
 
 ```text
+mostra-ai/        recorder, editor, local transcription and guide and video export
 caneta.py         the app: windows, tools, shortcuts and settings
 reconhecedor.py   separate process that talks to the Windows handwriting recognizer
 scripts/          instalar.ps1 and desinstalar.ps1; the .cmd files at the root only call these two
@@ -271,10 +290,11 @@ $env:CANETA_DIR = "$PWD\.dados"
 ```powershell
 .venv\Scripts\python testes\teste_auditoria.py
 .venv\Scripts\python testes\teste_travessia_foco.py
+.venv\Scripts\python testes\teste_mostra_ai.py
 powershell -ExecutionPolicy Bypass -File testes\teste_instalador.ps1
 ```
 
-The first one covers strokes, text, funnels, snips, neat lettering, preferences and failed saves. The second one checks snips that cross monitors and where the focus goes afterwards. The third one installs, opens, updates and removes the app for a made-up user. None of them shows up on your screen, and all three run on GitHub with every change.
+Tests cover drawing, recognition, shortcuts, multi-monitor snipping, editing, redactions and exports. The last test installs, opens, checks the **Gravar tutorial** button, updates and removes the app in an isolated profile. All run on GitHub for every change.
 
 `testes\teste_real.py` is left out because it uses the real mouse and keyboard. Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before you run it.
 

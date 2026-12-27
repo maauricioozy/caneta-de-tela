@@ -407,7 +407,7 @@ def foto_barra(palco):
     palco.andar(0.2)
     nomes = ("mouse, caneta, marca-texto,\nborracha, laser, letra bonita\ne texto",
              "linha, seta, retângulo,\nelipse e funis", "cores", "espessura", "tinta que\nsome e\nquadros",
-             "desfazer, refazer, limpar,\nrecortar, capturar,\nconfigurar e recolher")
+             "desfazer, refazer, limpar,\nrecorte, foto, tutorial,\nopções e recolher")
     margem, topo = 14, 16
     pm = QPixmap(round((barra.width() + 2 * margem) * palco.dpr), round(156 * palco.dpr))
     pm.setDevicePixelRatio(palco.dpr)
@@ -553,9 +553,45 @@ def fotos_configuracoes(palco):
         palco.andar(0.2)
 
 
+def tutorial(palco):
+    """O editor instalado, com a mesma página de pedidos e as caixas de contato cobertas."""
+    sys.path.insert(0, str(RAIZ / "mostra-ai"))
+    from interface import ESTILO
+    from mostra_ai import Editor
+    from projeto import Projeto, novo_passo
+
+    editor = Editor(Path(PERFIL) / "mostra-ai")
+    editor.setStyleSheet(ESTILO)
+    editor.resize(1140, 728)
+    projeto = Projeto.criar("Como conferir um pedido atrasado", editor.projetos)
+    foto = pagina(960, 540, palco.dpr).toImage()
+    foto.setDevicePixelRatio(1)
+    for x, y, frase in [(236, 26, "Abra a aba Pedidos."),
+                        (796, 256, "Procure o selo Atrasado na coluna Situação."),
+                        (383, 256, "Confira a data de entrega na mesma linha.")]:
+        passo = novo_passo(projeto.foto(foto), [x / 960, y / 540])
+        passo["texto"] = frase
+        passo["marcas"] = [["cobrir", [[461 / 960, (242 + i * 48) / 540],
+                                       [635 / 960, (270 + i * 48) / 540]]] for i in range(4)]
+        projeto.passos.append(passo)
+    projeto.salvar()
+    editor.editar(projeto)
+    editor.show()
+    palco.andar(0.12)
+    return editor
+
+
+def foto_tutorial(palco):
+    editor = tutorial(palco)
+    editor.lista.setCurrentRow(1)
+    palco.andar(0.1)
+    salvar(editor.grab(), "tutorial")
+    editor.hide()
+
+
 def fotos(app, so=()):
     palco = Palco(app, 1280, 720)
-    for tirar in (foto_barra, foto_desenho, foto_recorte, foto_funil, foto_letra, foto_quadro, fotos_configuracoes):
+    for tirar in (foto_barra, foto_desenho, foto_recorte, foto_funil, foto_letra, foto_quadro, fotos_configuracoes, foto_tutorial):
         if not so or tirar.__name__ in so:
             tirar(palco)
     palco.ctl.shutdown()
@@ -648,18 +684,18 @@ def gif(app):
     filme.relogio = time.monotonic()
 
     filme.legenda = "Ctrl+Shift+2: risque por cima de qualquer janela"
-    filme.quadro(8)
+    filme.quadro(5)
     ctl.select_tool("caneta")
     circulo = volta(796, 256, 58, 24, passos=60)
     filme.ir(circulo[0].x(), circulo[0].y(), 9)
     filme.mover(circulo, 17, apertar=True, soltar=True)
-    filme.quadro(7)
+    filme.quadro(4)
 
     filme.legenda = "Ctrl+Q: recorte só a parte que interessa"
     ctl.start_snip()
     filme.ir(24, 192, 12)
     filme.quadro(2)
-    filme.arrastar(936, 430, 15)
+    filme.arrastar(936, 430, 12)
     filme.quadro(6)
 
     filme.legenda = "Tecla N: um clique numera cada passo"
@@ -681,7 +717,24 @@ def gif(app):
 
     filme.legenda = "Ctrl+C: a imagem está pronta para colar"
     palco.tecla(Qt.Key_C, CTRL)
-    filme.quadro(26)
+    filme.quadro(12)
+
+    editor = tutorial(palco)
+    for passo in (0, 1):
+        editor.lista.setCurrentRow(passo)
+        palco.andar(0.1)
+        pm = QPixmap(palco.w, palco.h + filme.FAIXA)
+        pm.fill(QColor("#141416"))
+        p = QPainter(pm)
+        img = editor.grab().scaled(palco.w, palco.h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        p.drawPixmap((palco.w - img.width()) // 2, 0, img)
+        p.setFont(letra(23, QFont.DemiBold))
+        p.setPen(QColor("#F4F4F2"))
+        p.drawText(QRectF(0, palco.h, palco.w, filme.FAIXA - 2), Qt.AlignCenter,
+                   "Gravar tutorial transforma seus cliques em um guia e um vídeo")
+        p.end()
+        filme.quadros.extend([pm] * 16)
+    editor.hide()
     filme.emendar()
     filme.gravar(DOCS / "demo.gif")
     ctl.shutdown()
@@ -698,4 +751,5 @@ if __name__ == "__main__":
         fotos(aplicativo, sys.argv[2:])
     shutil.rmtree(PERFIL, ignore_errors=True)
     sys.stdout.flush()
-    os._exit(0)  # o Qt não precisa desmontar as janelas da área de trabalho que vai deixar de existir
+    # A saída normal libera os recursos de áudio carregados pelo editor.
+    sys.exit(0)

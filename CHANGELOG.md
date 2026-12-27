@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## 1.1.0 (26/12/2026)
+
+- A câmera de ponto vermelho abre o **Mostra Aí**. Escolha a janela ou área, selecione o microfone e inicie a gravação. Cada clique vira um passo com imagem e foco.
+- Corrija a captura, a frase ou a narração de um único passo. Desenhe, reorganize, cubra informações privadas e confira a prévia.
+- Salve um guia ilustrado e um vídeo MP4 vertical com zoom, voz e legendas. O editor também abre pelo Menu Iniciar.
+- O instalador oferece a transcrição local em português. O modelo opcional ocupa cerca de 486 MB e roda no processador. Você também pode digitar as frases.
+
 ## 1.0.1 (24/12/2026)
 
 - Letra bonita: as palavras da mesma linha saem com um tamanho só e alinhadas, mesmo quando você escreve uma de cada vez.

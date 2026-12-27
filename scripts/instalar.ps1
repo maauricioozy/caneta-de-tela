@@ -12,6 +12,8 @@ Rodar de novo atualiza o programa e preserva as preferências.
 param(
     [ValidateSet('perguntar', 'sim', 'nao')]
     [string]$AbrirComWindows = 'perguntar',
+    [ValidateSet('perguntar', 'sim', 'nao')]
+    [string]$Transcricao = 'perguntar',
     [switch]$NaoAbrir,
     [switch]$SemPerguntas
 )
@@ -25,10 +27,13 @@ $PythonDaCaneta = Join-Path $Ambiente 'Scripts\python.exe'
 $Icone = Join-Path $Base 'caneta.ico'
 $MenuIniciar = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $AtalhoMenu = Join-Path $MenuIniciar 'Caneta de tela.lnk'
+$AtalhoTutorial = Join-Path $MenuIniciar 'Mostra Aí (Caneta de tela).lnk'
+$IconeTutorial = Join-Path $Base 'mostra.ico'
+$Modelo = Join-Path $Base 'whisper-small'
 $AtalhoRemover = Join-Path $MenuIniciar 'Desinstalar a Caneta de tela.lnk'
 $AtalhoInicio = Join-Path $MenuIniciar 'Startup\Caneta de tela.lnk'
 $Arquivos = 'caneta.py', 'reconhecedor.py', 'requisitos.txt', 'fontes', 'scripts\desinstalar.ps1',
-            'LICENSE', 'docs\LICENCAS-DE-TERCEIROS.md'
+            'LICENSE', 'docs\LICENCAS-DE-TERCEIROS.md', 'mostra-ai'
 $Versoes = '3.13', '3.14', '3.12', '3.11'  # na ordem de preferência
 $env:CANETA_DIR = $null  # a instalação usa sempre a pasta padrão
 
@@ -123,6 +128,10 @@ function Achar-CanetaAberta {
 }
 
 function Fechar-Caneta {
+    $editor = Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" | Where-Object {
+        $_.CommandLine -and $_.CommandLine.IndexOf("$Programa\mostra-ai\", [StringComparison]::OrdinalIgnoreCase) -ge 0
+    }
+    if ($editor) { throw 'Salve o tutorial e feche o Mostra Aí antes de atualizar.' }
     $abertos = Achar-CanetaAberta
     if (-not $abertos) { return }
     Write-Host ''
@@ -156,11 +165,29 @@ function Preparar-Ambiente {
             throw 'O Python não conseguiu criar o ambiente da Caneta.'
         }
     }
-    Escrever-Passo 'Baixando os componentes (cerca de 85 MB na primeira vez)...'
+    Escrever-Passo 'Baixando os componentes de desenho, áudio e vídeo...'
     Write-Host 'As linhas em inglês são do pip, o instalador de componentes do Python. É normal.'
     & $PythonDaCaneta -m pip install --disable-pip-version-check --no-input -r (Join-Path $Origem 'requisitos.txt')
     if ($LASTEXITCODE -ne 0) {
         throw 'Não consegui instalar os componentes. O motivo está nas linhas em inglês acima; o mais comum é falta de internet. Depois, rode o Instalar.cmd de novo.'
+    }
+}
+
+function Preparar-Transcricao {
+    $pronto = Test-Path -LiteralPath (Join-Path $Modelo 'pronto')
+    if ($pronto -and $Transcricao -ne 'sim') { return }
+    $baixar = $Transcricao -eq 'sim'
+    if ($Transcricao -eq 'perguntar') {
+        Write-Host 'A transcrição opcional transforma a voz em texto no seu computador. Sem ela, digite as frases.'
+        $baixar = Perguntar 'Baixar agora o modelo de português e outros idiomas do Hugging Face (486 MB)?' $false
+    }
+    if (-not $baixar) { return }
+    Escrever-Passo 'Preparando a transcrição local...'
+    & $PythonDaCaneta -B -I -X utf8 (Join-Path $Programa 'mostra-ai\preparar_modelo.py') $Modelo
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'A transcrição ficou pendente. Você pode gravar, digitar e exportar. Rode Instalar.cmd de novo para tentar baixar o modelo.' -ForegroundColor Yellow
+    } else {
+        Write-Host 'Transcrição pronta para usar sem internet.'
     }
 }
 
@@ -185,8 +212,13 @@ import os, sys
 sys.path.insert(0, sys.argv[1])
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 import caneta
-from PySide6.QtGui import QGuiApplication
-app = QGuiApplication([])
+from PySide6.QtWidgets import QApplication
+app = QApplication([])
+sys.path.insert(0, os.path.join(sys.argv[1], "mostra-ai"))
+from mostra_ai import icone
+from projeto import ferramenta
+if not os.path.isfile(ferramenta("ffmpeg")) or not icone().pixmap(128).save(sys.argv[4], "ICO"):
+    sys.exit(1)
 cfg, aviso, gravavel = caneta.open_preferences()
 if gravavel:
     cfg["iniciar_com_windows"] = sys.argv[2] == "sim"
@@ -194,17 +226,17 @@ if gravavel:
 sys.exit(0 if caneta.make_icon_pixmap("app", 64).save(sys.argv[3], "ICO") else 1)
 '@
     $escolha = if ($abrir) { 'sim' } else { 'nao' }
-    $codigo | & $PythonDaCaneta -B - $Programa $escolha $Icone
+    $codigo | & $PythonDaCaneta -B - $Programa $escolha $Icone $IconeTutorial
     if ($LASTEXITCODE -ne 0) { throw 'A Caneta foi copiada, mas não abriu no teste. Rode o Instalar.cmd de novo.' }
 }
 
-function Criar-Atalho([string]$atalho, [string]$alvo, [string]$argumentos, [string]$pasta, [string]$descricao) {
+function Criar-Atalho([string]$atalho, [string]$alvo, [string]$argumentos, [string]$pasta, [string]$descricao, [string]$imagem = $Icone) {
     $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $atalho)
     $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
     $lnk.TargetPath = $alvo
     $lnk.Arguments = $argumentos
     $lnk.WorkingDirectory = $pasta
-    $lnk.IconLocation = $Icone
+    $lnk.IconLocation = $imagem
     $lnk.Description = $descricao
     $lnk.Save()
 }
@@ -219,6 +251,7 @@ function Instalar-Caneta {
     Fechar-Caneta
     Preparar-Ambiente
     Copiar-Programa
+    Preparar-Transcricao
 
     $abrir = Test-Path -LiteralPath $AtalhoInicio
     if ($AbrirComWindows -eq 'perguntar') {
@@ -233,6 +266,9 @@ function Instalar-Caneta {
     $pythonw = Join-Path $Ambiente 'Scripts\pythonw.exe'
     $argumento = '"{0}"' -f (Join-Path $Programa 'caneta.py')
     Criar-Atalho $AtalhoMenu $pythonw $argumento $Programa 'Caneta de tela'
+    $editor = Join-Path $Programa 'mostra-ai'
+    $argumentoTutorial = '-B -E -s "{0}"' -f (Join-Path $editor 'mostra_ai.py')
+    Criar-Atalho $AtalhoTutorial $pythonw $argumentoTutorial $editor 'Gravar e editar um tutorial' $IconeTutorial
     if ($abrir) {
         Criar-Atalho $AtalhoInicio $pythonw $argumento $Programa 'Caneta de tela'
     } elseif (Test-Path -LiteralPath $AtalhoInicio) {
@@ -243,7 +279,7 @@ function Instalar-Caneta {
         $env:USERPROFILE 'Remove a Caneta de tela deste usuário'
 
     Write-Host ''
-    Write-Host 'Pronto. A Caneta de tela está no Menu Iniciar.' -ForegroundColor Green
+    Write-Host 'Pronto. Caneta de tela e Mostra Aí estão no Menu Iniciar.' -ForegroundColor Green
     if (-not $NaoAbrir) {
         Start-Process -FilePath $pythonw -ArgumentList $argumento -WorkingDirectory $Programa
         Write-Host 'Ela está abrindo agora: procure a barra no alto da tela e o ícone perto do relógio.'

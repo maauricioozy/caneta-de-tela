@@ -17,7 +17,7 @@ $Base = Join-Path $env:USERPROFILE '.caneta-de-tela'
 $Programa = Join-Path $Base 'programa'
 $Ambiente = Join-Path $Base 'runtime'
 $MenuIniciar = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
-$Atalhos = 'Caneta de tela.lnk', 'Desinstalar a Caneta de tela.lnk', 'Startup\Caneta de tela.lnk'
+$Atalhos = 'Caneta de tela.lnk', 'Mostra Aí (Caneta de tela).lnk', 'Desinstalar a Caneta de tela.lnk', 'Startup\Caneta de tela.lnk'
 
 function Perguntar([string]$pergunta, [bool]$padrao) {
     if ($SemPerguntas) { return $padrao }
@@ -31,6 +31,10 @@ function Perguntar([string]$pergunta, [bool]$padrao) {
 }
 
 function Fechar-Caneta {
+    $editor = Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" | Where-Object {
+        $_.CommandLine -and $_.CommandLine.IndexOf("$Programa\mostra-ai\", [StringComparison]::OrdinalIgnoreCase) -ge 0
+    }
+    if ($editor) { throw 'Salve o tutorial e feche o Mostra Aí antes de desinstalar.' }
     # Só os processos desta instalação: o caminho da pasta do programa aparece na linha de comando deles
     $abertos = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" | Where-Object {
         $_.CommandLine -and $_.CommandLine.IndexOf("$Programa\", [StringComparison]::OrdinalIgnoreCase) -ge 0
@@ -86,7 +90,9 @@ function Remover-Caneta {
         Remover-Atalhos
         Apagar-Pasta $Programa
         Apagar-Pasta $Ambiente
-        foreach ($nome in 'caneta.ico', 'caneta.log', 'caneta.log.1', 'config.tmp') {
+        Apagar-Pasta (Join-Path $Base 'whisper-small')
+        Write-Host 'Os projetos, as gravações e as exportações do Mostra Aí foram preservados.'
+        foreach ($nome in 'caneta.ico', 'mostra.ico', 'caneta.log', 'caneta.log.1', 'config.tmp') {
             $arquivo = Join-Path $Base $nome
             if (Test-Path -LiteralPath $arquivo) { Remove-Item -LiteralPath $arquivo -Force }
         }

@@ -27,6 +27,15 @@ O instalador baixa estes pacotes do [PyPI](https://pypi.org), o repositório ofi
 | [PySide6-Essentials e shiboken6](https://pypi.org/project/PySide6-Essentials/) | janelas, desenho e imagens (Qt) | equipe do Qt for Python | LGPL 3.0, GPL 2.0 ou GPL 3.0 |
 | [winrt-runtime e winrt-Windows.*](https://pypi.org/project/winrt-runtime/) | conversa com o reconhecedor de escrita do Windows | Microsoft e David Lechner, projeto [PyWinRT](https://github.com/pywinrt/pywinrt) | MIT |
 | [typing_extensions](https://pypi.org/project/typing-extensions/) | usado pelo winrt | Guido van Rossum, Jukka Lehtosalo, Łukasz Langa e Michael Lee | PSF 2.0 |
+| [NumPy](https://pypi.org/project/numpy/) | amostras da narração | equipe NumPy | BSD de 3 cláusulas e [avisos das bibliotecas incluídas](https://github.com/numpy/numpy/blob/main/LICENSE.txt) |
+| [sounddevice](https://pypi.org/project/sounddevice/) | microfone | Matthias Geier e colaboradores | MIT, com [PortAudio](https://www.portaudio.com/license.html) |
+| [imageio-ffmpeg](https://pypi.org/project/imageio-ffmpeg/0.6.0/) | localizar o conversor de vídeo | equipe ImageIO | BSD de 2 cláusulas |
+| [FFmpeg](https://ffmpeg.org/legal.html) | montar e conferir o MP4 em processo separado | projeto FFmpeg, compilação [Gyan](https://www.gyan.dev/ffmpeg/builds/) | GPL 3 ou posterior na versão para Windows incluída no pacote imageio-ffmpeg 0.6.0 |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) e [CTranslate2](https://github.com/OpenNMT/CTranslate2) | transcrição local | SYSTRAN e OpenNMT | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) e [PyAV](https://pyav.org/) | atividade de voz e leitura de áudio | Microsoft e equipe PyAV | MIT e BSD de 3 cláusulas, respectivamente |
+| [huggingface-hub](https://github.com/huggingface/huggingface_hub) e [tokenizers](https://github.com/huggingface/tokenizers) | obter o modelo e processar o texto | Hugging Face | Apache 2.0 |
+
+O modelo opcional [Whisper small convertido pela SYSTRAN](https://huggingface.co/Systran/faster-whisper-small) usa a licença MIT. O instalador baixa os pesos somente com a escolha do usuário e confere o conteúdo antes de ativar a transcrição. O repositório e o ZIP não incluem os pesos nem os executáveis de terceiros.
 
 A Caneta usa o Qt pela LGPL, sem modificar nada, em pacotes separados que você pode trocar por outra versão.
 

@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-Uma caneta para o Windows: você risca por cima de qualquer janela, recorta o pedaço que interessa e copia a imagem pronta para colar. É para quem dá aula, apresenta em reunião ou vive explicando para alguém onde clicar.
+Risque por cima de qualquer janela do Windows, recorte a parte que interessa ou grave uma explicação. Com o **Mostra Aí**, cada clique vira um passo que você pode corrigir antes de salvar o guia e o vídeo.
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-0f7b6c?style=flat-square" alt="Licença MIT"></a>
@@ -17,10 +17,18 @@ Uma caneta para o Windows: você risca por cima de qualquer janela, recorta o pe
 **[Baixar](https://github.com/maauricioozy/caneta-de-tela/releases/latest/download/caneta-de-tela.zip)** · **[Instalar](#instalar)** · **[Como usar](#como-usar)** · **[English](README.en.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="A palavra Atrasado é circulada na tela. O pedaço que interessa é recortado, ganha os números 1 e 2 e uma tarja sobre o e-mail, e a imagem é copiada.">
+  <img src="docs/demo.gif" alt="Uma entrega atrasada é circulada e recortada. O recorte ganha números e uma tarja. O editor abre o segundo passo do tutorial.">
 </p>
 
 ## O que ela faz
+
+### Grava um tutorial com a sua voz
+
+Clique em **Gravar tutorial**, escolha a janela ou desenhe uma área e selecione o microfone. Só depois de **Iniciar gravação** o Mostra Aí começa a acompanhar os cliques. Diga uma frase curta a cada passo. A barra mostra a gravação e permite pausar ou encerrar.
+
+![Mostra Aí com o segundo de três passos selecionado. A instrução pede para procurar o selo Atrasado. Os contatos estão cobertos.](docs/telas/tutorial.png)
+
+Ao encerrar, selecione um passo para trocar a captura, ajustar o zoom, desenhar, cobrir dados ou regravar só aquela frase. **Prévia** mostra os dois formatos. **Exportar os dois** cria um guia ilustrado e um MP4 vertical com a sua voz e legendas. O guia sai em PNG até seis passos e em PDF a partir de sete.
 
 ### Risca por cima das janelas
 
@@ -69,26 +77,26 @@ E mais: laser que some sozinho, tinta que desaparece em três segundos, captura 
 
 ## Instalar
 
-Você precisa do Windows 11 de 64 bits, de uns 240 MB livres e de internet na hora de instalar. Não precisa de senha de administrador.
+Use o Windows 11 de 64 bits e uma conexão durante a instalação. Reserve cerca de 2 GB livres para instalar com a transcrição opcional, além de espaço para suas gravações. Não precisa de senha de administrador.
 
 1. Baixe o [caneta-de-tela.zip](https://github.com/maauricioozy/caneta-de-tela/releases/latest/download/caneta-de-tela.zip).
 2. Clique com o botão direito no arquivo, abra **Propriedades**, marque **Desbloquear** e clique em **OK**. O Windows costuma barrar instalador que vem da internet sem assinatura digital paga, e este passo avisa que você confia no arquivo.
 3. Clique com o botão direito de novo, escolha **Extrair Tudo** e abra a pasta que aparecer.
 4. Dê dois cliques em **Instalar**.
-5. Acompanhe na janela preta. Ela baixa cerca de 85 MB e, no final, pergunta se a Caneta deve abrir junto com o Windows.
+5. Escolha se quer baixar o modelo de transcrição local (486 MB) e se quer abrir a Caneta junto com o Windows. Digite `S` ou `N`. Você pode gravar e digitar as frases sem o modelo. Para adicioná-lo depois, execute **Instalar** de novo.
 
-Pronto. A barra aparece no alto da tela, o ícone fica perto do relógio e a **Caneta de tela** entra no Menu Iniciar.
+A barra aparece no alto da tela. O Menu Iniciar ganha dois atalhos, **Caneta de tela** e **Mostra Aí (Caneta de tela)**.
 
 > **E se faltar o Python?** É a linguagem em que a Caneta foi escrita. O instalador avisa e pergunta se pode instalar. Sem o seu sim, ele só mostra onde baixar.
 
 ### Atualizar e desinstalar
 
-- **Atualizar:** baixe a versão nova e repita os passos. Seus atalhos e suas preferências continuam.
-- **Desinstalar:** no Menu Iniciar, abra **Desinstalar a Caneta de tela**. Ele pergunta antes de apagar as preferências e não toca nas imagens que você salvou.
+- Para atualizar, salve o tutorial, feche o editor e a Caneta e repita a instalação com o ZIP novo. Seus atalhos e preferências continuam.
+- Para remover, abra **Desinstalar a Caneta de tela** no Menu Iniciar. Os projetos, gravações e arquivos exportados permanecem no computador.
 
 ## Como usar
 
-![A barra da Caneta com o nome de cada grupo de botões: ferramentas, formas e funis, cores, espessura, tinta que some e quadros, e ações.](docs/telas/barra.png)
+![A barra da Caneta com os grupos de botões, ferramentas, formas e funis, cores, espessura, tinta que some e quadros, e ações.](docs/telas/barra.png)
 
 Pare o mouse sobre um botão para ver o que ele faz e qual é o atalho.
 
@@ -98,6 +106,7 @@ Pare o mouse sobre um botão para ver o que ele faz e qual é o atalho.
 | Riscar só por um instante | Segure o `Ctrl` da direita, risque e solte |
 | Apagar um traço | Com a caneta ligada, passe sobre ele com o botão direito apertado |
 | Apagar tudo | `Ctrl` + `Shift` + `7`. Foi sem querer? `Ctrl` + `Shift` + `6` |
+| Gravar um tutorial | Câmera de ponto vermelho na barra ou **Gravar tutorial** no menu junto ao relógio |
 | Copiar um pedaço da tela | `Ctrl` + `Q`, arraste, anote e aperte `Ctrl` + `C` |
 | Copiar a tela inteira | `PrtSc` |
 | Tirar a barra da frente | `Ctrl` + `Shift` + `0`. O mesmo atalho traz de volta |
@@ -165,10 +174,20 @@ No recorte, as letras das ferramentas são as mesmas, e entram estas:
 
 </details>
 
+### Revisar um tutorial
+
+- Aguarde **REC**. Use **+ Passo** para registrar o resultado mesmo sem clicar nele. Deixe uma pequena pausa entre as frases para facilitar a divisão da voz.
+- Para montar passo a passo, escolha **Começar com captura** no editor e use **Adicionar captura** ou **Importar imagem**. As setas mudam a ordem dos passos.
+- Clique em **Foco** e marque o ponto de interesse. **Cobrir dados** aplica uma tarja opaca nas duas saídas. Confira a posição das tarjas novamente se trocar a imagem.
+- Corrigir a frase altera o guia e a legenda. Para corrigir o áudio, use **Regravar frase** ou **Usar áudio**. Revise a transcrição em português antes de exportar.
+- A edição é salva automaticamente em `%USERPROFILE%\.caneta-de-tela\mostra-ai\Projetos`. Para reabrir, procure o projeto na tela inicial ou escolha `tutorial.mostra` em **Abrir projeto**. Guarde a pasta inteira.
+
 ## Privacidade
 
 - Tudo acontece no seu computador. Quem lê a sua letra é o reconhecedor do próprio Windows. Não há conta, cadastro nem estatística, e o programa não acessa a internet.
-- A internet só entra na instalação. Os componentes vêm do [PyPI](https://pypi.org), o repositório oficial de pacotes do Python. O Python, se você aceitar, vem do site oficial dele.
+- Na instalação, os componentes vêm do [PyPI](https://pypi.org) e o modelo opcional vem do [Hugging Face](https://huggingface.co/Systran/faster-whisper-small). A transcrição é feita neste computador, inclusive sem placa de vídeo dedicada.
+- O modo **Janela** inclui só a área interna da janela escolhida. Menus separados e janelas minimizadas podem ficar de fora. O modo **Área** inclui tudo o que aparecer no retângulo, inclusive avisos. O microfone capta o ambiente. **Pausar** interrompe a captura e o microfone.
+- O editor guarda as capturas originais e a narração localmente. Ele monta o vídeo a partir dos passos. Tarjas protegem as exportações, e os originais continuam no projeto. Para enviar o tutorial, use só os arquivos da pasta **Exportações**, ao lado de **Projetos**.
 - Preferências, palavras aprendidas e registro de erros ficam na pasta `.caneta-de-tela`, dentro da pasta do seu usuário.
 - O `PrtSc` copia a tela e guarda uma cópia em `Imagens\Caneta`. O recorte só é salvo se você pedir. As duas coisas mudam em **Opções**.
 - Se o OneDrive copia a sua pasta Imagens para a nuvem, as capturas salvas vão junto.
@@ -241,6 +260,7 @@ No arquivo `caneta.log`, dentro da pasta `.caneta-de-tela`. Ele ajuda muito quan
 Python de 3.11 a 3.14 e PySide6 (Qt), sem etapa de build.
 
 ```text
+mostra-ai/        gravador, editor, transcrição local e exportação do guia e do vídeo
 caneta.py         o programa: janelas, ferramentas, atalhos e configurações
 reconhecedor.py   processo à parte que conversa com o reconhecedor de escrita do Windows
 scripts/          instalar.ps1 e desinstalar.ps1; os .cmd da raiz só chamam estes dois
@@ -267,10 +287,11 @@ O `CANETA_DIR` separa os dados do desenvolvimento dos seus e evita que o código
 ```powershell
 .venv\Scripts\python testes\teste_auditoria.py
 .venv\Scripts\python testes\teste_travessia_foco.py
+.venv\Scripts\python testes\teste_mostra_ai.py
 powershell -ExecutionPolicy Bypass -File testes\teste_instalador.ps1
 ```
 
-O primeiro passa por traço, texto, funil, recorte, letra bonita, preferências e falhas de gravação. O segundo confere o recorte entre monitores e a volta do foco. O terceiro instala, abre, atualiza e remove a Caneta em um usuário inventado. Nenhum deles aparece na sua tela, e os três rodam no GitHub a cada mudança.
+Os testes cobrem desenho, letra, atalhos, recorte entre monitores, edição, tarjas e exportação do tutorial. O último instala, abre, testa o botão **Gravar tutorial**, atualiza e remove a Caneta em um perfil temporário. Todos rodam no GitHub a cada mudança.
 
 O `testes\teste_real.py` fica de fora, porque usa o mouse e o teclado de verdade. Antes de rodar, leia o [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 

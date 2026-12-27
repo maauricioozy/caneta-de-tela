@@ -26,6 +26,14 @@ function Ler-Atalho([string]$nome) {
     (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $menu $nome))
 }
 
+function Mesmo-Python([string]$destino) {
+    # O Windows pode expandir um nome 8.3 no TargetPath de um atalho salvo.
+    if (-not $destino -or -not (Test-Path -LiteralPath $destino)) { return $false }
+    $comparar = 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve())'
+    & (Join-Path $base 'runtime\Scripts\python.exe') -I -c $comparar $destino $pythonw
+    return ($LASTEXITCODE -eq 0)
+}
+
 function Existe([string]$caminho) { Test-Path -LiteralPath $caminho }
 
 function Abrir-Fingida([string]$python, [string]$caminho) {
@@ -74,8 +82,12 @@ try {
     Conferir ((Get-Item -LiteralPath (Join-Path $base 'caneta.ico')).Length -gt 0) 'desenhou o ícone'
     foreach ($nome in 'Caneta de tela.lnk', 'Startup\Caneta de tela.lnk') {
         $lnk = Ler-Atalho $nome
-        Conferir ($lnk.TargetPath -eq $pythonw -and $lnk.Arguments -eq "`"$programa\caneta.py`"") "o atalho $nome abre a Caneta"
+        Conferir ((Mesmo-Python $lnk.TargetPath) -and $lnk.Arguments -eq "`"$programa\caneta.py`"") "o atalho $nome abre a Caneta"
     }
+    $editor = Ler-Atalho 'Mostra Aí (Caneta de tela).lnk'
+    Conferir ((Mesmo-Python $editor.TargetPath) -and $editor.Arguments -eq ('-B -E -s "{0}\mostra-ai\mostra_ai.py"' -f $programa)) 'atalho independente do editor'
+    Conferir ((Existe "$programa\mostra-ai\mostra_ai.py") -and (Existe "$base\mostra.ico")) 'editor e ícone instalados'
+    Conferir (-not (Existe "$base\whisper-small")) 'sem download de modelo na instalação silenciosa'
     $config = Join-Path $base 'config.json'
     $preferencias = Get-Content -LiteralPath $config -Raw -Encoding UTF8 | ConvertFrom-Json
     Conferir ($preferencias.iniciar_com_windows) 'gravou a escolha de abrir com o Windows'
@@ -83,6 +95,13 @@ try {
     Write-Host '3. A Caneta instalada abre'
     & (Join-Path $base 'runtime\Scripts\python.exe') (Join-Path $PSScriptRoot 'abrir.py') $pythonw (Join-Path $programa 'caneta.py')
     Conferir ($LASTEXITCODE -eq 0) 'mostrou a barra, sem erro no registro'
+
+    & (Join-Path $base 'runtime\Scripts\python.exe') (Join-Path $PSScriptRoot 'teste_botao.py') --fonte $programa
+    Conferir ($LASTEXITCODE -eq 0) 'o botão da Caneta instalada abre o editor sem começar a gravar'
+    $exemplo = Join-Path $base 'mostra-ai\Projetos\Exemplo'
+    $null = New-Item -ItemType Directory -Force -Path $exemplo
+    $indice = Join-Path $exemplo 'tutorial.mostra'
+    [IO.File]::WriteAllText($indice, 'projeto de teste')
 
     Write-Host '4. Atualização com a Caneta aberta'
     $texto = (Get-Content -LiteralPath $config -Raw -Encoding UTF8) -replace '"espessura": \d+', '"espessura": 9'
@@ -112,13 +131,15 @@ try {
     $saida = Start-Process -FilePath $lnk.TargetPath -ArgumentList $argumentos -WorkingDirectory $lnk.WorkingDirectory -NoNewWindow -Wait -PassThru
     Conferir ($saida.ExitCode -eq 0) 'terminou sem erro'
     Conferir (-not (Existe $programa) -and -not (Existe (Join-Path $base 'runtime'))) 'apagou o programa e o ambiente'
+    Conferir (-not (Existe "$menu\Mostra Aí (Caneta de tela).lnk")) 'removeu o atalho do editor'
     Conferir ((Existe $config) -and (Existe (Join-Path $base 'palavras.txt'))) 'guardou as preferências'
     Conferir (-not (Existe "$menu\Caneta de tela.lnk") -and -not (Existe "$menu\Desinstalar a Caneta de tela.lnk")) 'tirou os atalhos do Menu Iniciar'
     Conferir (Existe "$menu\Startup\Caneta de tela.lnk") 'não apagou um atalho de outro programa'
 
     Write-Host '6. Remoção das preferências, pelo Desinstalar.cmd'
     $null | & (Join-Path $raiz 'Desinstalar.cmd') -SemPerguntas -Preferencias apagar
-    Conferir ($LASTEXITCODE -eq 0 -and -not (Existe $base)) 'apagou a pasta inteira'
+    Conferir ($LASTEXITCODE -eq 0 -and -not (Existe $config)) 'apagou as preferências'
+    Conferir ((Existe $indice) -and [IO.File]::ReadAllText($indice) -eq 'projeto de teste') 'preservou o projeto na atualização e na desinstalação'
     $null | & (Join-Path $raiz 'Desinstalar.cmd') -SemPerguntas
     Conferir ($LASTEXITCODE -eq 0) 'rodar de novo sem nada instalado não dá erro'
 
